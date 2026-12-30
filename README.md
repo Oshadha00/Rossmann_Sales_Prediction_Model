@@ -18,9 +18,10 @@ The data is not included in this repository. Download it from the [Kaggle compet
 1. **Data preparation:** merges sales with store metadata, keeps only open days with positive sales, and fills missing competition and promotion fields.
 2. **Exploratory analysis:** sales over time, by weekday and month, and by promotion, state and school holidays, store type and competition distance, plus correlations.
 3. **Feature engineering:** date parts, encoded store/assortment/promo-interval types, competition and Promo2 duration features, and per-store historical sales averages. The target is `log1p(Sales)`.
-4. **Validation:** time-based split, with the last ~6 weeks (from 2015-06-14) held out. Models are scored with RMSPE (root mean square percentage error), the competition metric.
+4. **Validation:** time-based split, with the last ~7 weeks (from 2015-06-14) held out. Models are scored with RMSPE (root mean square percentage error), the competition metric.
 5. **Modelling:** simple store-average baselines, Ridge regression, and LightGBM at several learning rates.
-6. **Final model:** LightGBM retrained on all training data; closed stores are set to 0 sales and the result is written to `submission.csv`.
+6. **Explainability:** SHAP values for the best LightGBM model, overall and for its largest error.
+7. **Final model:** LightGBM retrained on all training data; closed stores are set to 0 sales and the result is written to `submission.csv`.
 
 ## Results (validation RMSPE, lower is better)
 
@@ -36,6 +37,14 @@ The data is not included in this repository. Download it from the [Kaggle compet
 | Baseline: store average | 0.2962 |
 
 The same table is saved in `results_table.csv`.
+
+## Explaining the model (SHAP)
+
+![SHAP summary plot](shap_summary.png)
+
+- The store's average sales for that weekday and promotion status (`StoreDowPromoMeanLog`) has by far the largest effect. The model starts from a store's usual sales and makes small adjustments.
+- `Promo` alone has almost no SHAP value because the promotion effect is already included in that average.
+- The largest error (store 292 on 10 July 2015: predicted 4,967, actual 1,012) came from relying on the store's normal history on an unusual day.
 
 ## Getting started
 
